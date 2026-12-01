@@ -1,0 +1,75 @@
+# Builds Pitchpan installers on GitHub's servers.
+#  - Every push: download them from Actions -> latest run -> Artifacts
+#  - Push a tag like v1.0.0: they're also published as a GitHub Release
+#    (a public download page you can send to anyone)
+name: Build Pitchpan
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build plugin
+        run: |
+          cmake -B build -A x64
+          cmake --build build --config Release --target Pitchpan_VST3 --parallel
+
+      - name: Build installer
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          & $iscc installer\Pitchpan.iss
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Pitchpan-Windows-Setup
+          path: build/installer/*.exe
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/installer/*.exe
+
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build plugin
+        run: |
+          cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+          cmake --build build --config Release --parallel
+
+      - name: Build installer
+        run: |
+          A=build/Pitchpan_artefacts/Release
+          S=build/stage/Library/Audio/Plug-Ins
+          mkdir -p "$S/VST3" "$S/Components" build/installer
+          cp -R "$A/VST3/Pitchpan.vst3" "$S/VST3/"
+          cp -R "$A/AU/Pitchpan.component" "$S/Components/"
+          codesign --force --deep -s - "$S/VST3/Pitchpan.vst3" "$S/Components/Pitchpan.component"
+          pkgbuild --root build/stage --identifier com.pitchpan.pitchpan --version 1.0.0 \
+                   --install-location / build/installer/Pitchpan-1.0.0-Mac.pkg
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Pitchpan-Mac-Installer
+          path: build/installer/*.pkg
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/installer/*.pkg
