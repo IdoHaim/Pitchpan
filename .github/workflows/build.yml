@@ -1,6 +1,6 @@
 # Builds Pitchpan installers on GitHub's servers.
 #  - Every push: download them from Actions -> latest run -> Artifacts
-#  - Push a tag like v1.0.0: they're also published as a GitHub Release
+#  - Pushes to main also publish them on the Releases page
 #    (a public download page you can send to anyone)
 name: Build Pitchpan
 
@@ -36,12 +36,6 @@ jobs:
           name: Pitchpan-Windows-Setup
           path: build/installer/*.exe
 
-      - name: Publish release
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
-        with:
-          files: build/installer/*.exe
-
   mac:
     runs-on: macos-latest
     steps:
@@ -68,8 +62,27 @@ jobs:
           name: Pitchpan-Mac-Installer
           path: build/installer/*.pkg
 
-      - name: Publish release
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
+  release:
+    needs: [windows, mac]
+    if: always() && needs.windows.result == 'success' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
         with:
-          files: build/installer/*.pkg
+          path: dist
+          merge-multiple: true
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: Pitchpan 1.0.0
+          target_commitish: ${{ github.sha }}
+          files: dist/*
+          body: |
+            **Windows:** download `Pitchpan-1.0.0-Windows-Setup.exe` and double-click it.
+            If Windows shows "Windows protected your PC", click **More info** -> **Run anyway**.
+
+            **Mac:** download `Pitchpan-1.0.0-Mac.pkg`, right-click it -> **Open**.
+
+            Then open Ableton Live. If Pitchpan isn't listed under Plug-Ins:
+            Options > Preferences > Plug-Ins -> turn on "Use VST3 Plug-In System Folders" -> Rescan.
