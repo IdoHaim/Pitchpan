@@ -27,7 +27,7 @@
 
 ### מה רואים מי שמתקינים
 הקובץ לא חתום דיגיטלית (חתימה עולה כסף), לכן Windows עשוי להציג "Windows protected your PC".
-לוחצים **More info** ← **Run anyway**. ב־Mac: קליק ימני על הקובץ ← **Open**.
+לוחצים **More info** ← **Run anyway**. ב־Mac: אם מופיעה הודעה שאי אפשר לפתוח את הקובץ, לוחצים **Done**, נכנסים ל־**System Settings ← Privacy & Security**, גוללים למטה ולוחצים **Open Anyway** ליד Pitchpan.
 
 אם משהו נכשל, מעתיקים את הודעת השגיאה ושולחים ל־Claude.
 

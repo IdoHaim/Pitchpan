@@ -82,7 +82,10 @@ jobs:
             **Windows:** download `Pitchpan-1.0.0-Windows-Setup.exe` and double-click it.
             If Windows shows "Windows protected your PC", click **More info** -> **Run anyway**.
 
-            **Mac:** download `Pitchpan-1.0.0-Mac.pkg`, right-click it -> **Open**.
+            **Mac:** download `Pitchpan-1.0.0-Mac.pkg` and double-click it.
+            If macOS says it can't be opened (unidentified developer / can't check for malicious software):
+            click **Done**, open **System Settings -> Privacy & Security**, scroll down and click **Open Anyway** next to Pitchpan, then follow the installer.
+            Installs both AU and VST3.
 
             Then open Ableton Live. If Pitchpan isn't listed under Plug-Ins:
             Options > Preferences > Plug-Ins -> turn on "Use VST3 Plug-In System Folders" -> Rescan.
